@@ -35,11 +35,43 @@ describe('Command', () => {
     fse.removeSync('./example');
   });
 
-  it('Should list kata slugs', () => {
+  it('Should generates a template from another provider', async () => {
+    await command(spyConsole()).parseAsync(['', '', 'generate', '--provider', 'rradczewski', 'python', 'example', GENERATED]);
+
+    expectToBeAFile(path.resolve(GENERATED, 'example/Pipfile'));
+  });
+
+  it('Should not generate a template from an unknown provider', async () => {
+    await expect(command(spyConsole()).parseAsync(['', '', 'generate', '-p', 'unknown', 'ts', 'example', GENERATED])).rejects.toThrowError(
+      /^The provider "unknown" is not in the providers: /
+    );
+  });
+
+  it('Should list kata slugs', async () => {
     const fakeConsole: string[] = [];
-    command(spyConsole(fakeConsole)).parse(['', '', 'slugs']);
+    await command(spyConsole(fakeConsole)).parseAsync(['', '', 'slugs']);
 
     const [slugs] = fakeConsole;
     expect(slugs).toMatch(/^Available slugs are: [a-z-, ]+$/);
+    expect(slugs).toContain('ts-vitest');
+  });
+
+  it('Should list kata slugs of a provider', async () => {
+    const fakeConsole: string[] = [];
+    await command(spyConsole(fakeConsole)).parseAsync(['', '', 'slugs', '-p', 'swkberlin']);
+
+    const [slugs] = fakeConsole;
+    expect(slugs).toMatch(/^Available slugs are: [a-z0-9-, ]+$/);
+    expect(slugs).toContain('java-junit5');
+  });
+
+  it('Should list providers', async () => {
+    const fakeConsole: string[] = [];
+    await command(spyConsole(fakeConsole)).parseAsync(['', '', 'providers']);
+
+    expect(fakeConsole).toHaveLength(3);
+    expect(fakeConsole[0]).toMatch(/^builtin \(default\): /);
+    expect(fakeConsole[1]).toMatch(/^rradczewski: /);
+    expect(fakeConsole[2]).toMatch(/^swkberlin: /);
   });
 });
