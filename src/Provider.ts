@@ -1,5 +1,7 @@
 import { Kata } from './Kata';
 
+export type Templates = Record<string, string>;
+
 export interface Provider {
   readonly name: string;
   readonly description: string;
@@ -7,23 +9,35 @@ export interface Provider {
   kata(slug: string): Promise<Kata>;
 }
 
-export class FixedProvider implements Provider {
-  private readonly templates: ReadonlyMap<string, string>;
+export abstract class TemplatesProvider implements Provider {
+  protected constructor(readonly name: string, readonly description: string) {}
 
-  constructor(readonly name: string, readonly description: string, templates: Record<string, string>) {
-    this.templates = new Map(Object.entries(templates));
-  }
+  protected abstract templates(): Promise<ReadonlyMap<string, string>>;
 
   async slugs(): Promise<string[]> {
-    return [...this.templates.keys()];
+    return [...(await this.templates()).keys()];
   }
 
   async kata(slug: string): Promise<Kata> {
     const trimSlug = slug.trim();
-    const template = this.templates.get(trimSlug);
+    const templates = await this.templates();
+    const template = templates.get(trimSlug);
     if (template === undefined) {
-      throw new Error(`The slug "${trimSlug}" is not in the ${this.name} slugs: ${(await this.slugs()).join(', ')}`);
+      throw new Error(`The slug "${trimSlug}" is not in the ${this.name} slugs: ${[...templates.keys()].join(', ')}`);
     }
     return Kata.of(trimSlug, template);
+  }
+}
+
+export class FixedProvider extends TemplatesProvider {
+  private readonly fixedTemplates: ReadonlyMap<string, string>;
+
+  constructor(name: string, description: string, templates: Templates) {
+    super(name, description);
+    this.fixedTemplates = new Map(Object.entries(templates));
+  }
+
+  protected async templates(): Promise<ReadonlyMap<string, string>> {
+    return this.fixedTemplates;
   }
 }

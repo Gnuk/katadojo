@@ -40,6 +40,8 @@ katadojo generate --provider swkberlin java-junit5 my-kata
 | `rradczewski` | [rradczewski/kata-bootstraps](https://github.com/rradczewski/kata-bootstraps) | one per language: `rust`, `gleam`, `scala3`…                         |
 | `swkberlin`   | [swkBerlin/kata-bootstraps](https://github.com/swkBerlin/kata-bootstraps)     | `language-framework`: `java-junit5`, `java-jqwik`, `python-pytest`… |
 
+`rradczewski` and `swkberlin` read their templates from their repositories, so a template added there is available without a new katadojo release. The list is cached for a day in `$XDG_CACHE_HOME/katadojo/providers` (`~/.cache/katadojo/providers` by default) and the cached list is used when the repository cannot be reached.
+
 Templates are downloaded without their git history and cached, so a template already generated once can be generated again offline.
 
 ## Development

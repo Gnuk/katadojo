@@ -50,8 +50,8 @@ describe('Providers', () => {
   describe('rradczewski', () => {
     const rradczewski = Providers.of('rradczewski');
 
-    it('Should get a language folder', async () => {
-      expect((await rradczewski.kata('rust')).template).toBe('github:rradczewski/kata-bootstraps/rust#main');
+    it('Should get a language branch', async () => {
+      expect((await rradczewski.kata('rust')).template).toBe('github:rradczewski/kata-bootstraps#rust');
     });
 
     it('Should contains languages', async () => {
