@@ -1,6 +1,10 @@
 name: Node CI
 
-on: [push]
+on:
+  push:
+    branches: [main]
+    tags: ['*']
+  pull_request:
 
 jobs:
   build:
@@ -22,6 +26,17 @@ jobs:
           npm run eslint:ci
           npm run test:ci
           npm run build
+  ci:
+    if: always()
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: build matrix result
+        env:
+          BUILD_RESULT: ${{ needs.build.result }}
+        run: |
+          echo "Build result: $BUILD_RESULT"
+          test "$BUILD_RESULT" = success
   deploy:
     if: startsWith(github.event.ref, 'refs/tags/')
     needs: build
