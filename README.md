@@ -20,6 +20,26 @@ To know how to use, please launch:
 katadojo help
 ```
 
+Generate a kata from katadojo's own templates:
+
+```shell
+katadojo generate ts my-kata
+```
+
+Templates come from providers. `builtin`, katadojo's own templates, is the default one. Pick another provider with `--provider` (or `-p`):
+
+```shell
+katadojo providers
+katadojo slugs --provider swkberlin
+katadojo generate --provider swkberlin java-junit5 my-kata
+```
+
+| Provider      | Source                                                                         | Slugs                                                                |
+|---------------|--------------------------------------------------------------------------------|----------------------------------------------------------------------|
+| `builtin`     | katadojo's own templates                                                       | `ts`, `ts-vitest`, `py`, `php`, `java`…                              |
+| `rradczewski` | [rradczewski/kata-bootstraps](https://github.com/rradczewski/kata-bootstraps) | one per language: `rust`, `gleam`, `scala3`…                         |
+| `swkberlin`   | [swkBerlin/kata-bootstraps](https://github.com/swkBerlin/kata-bootstraps)     | `language-framework`: `java-junit5`, `java-jqwik`, `python-pytest`… |
+
 Templates are downloaded without their git history and cached, so a template already generated once can be generated again offline.
 
 ## Development
