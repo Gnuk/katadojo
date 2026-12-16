@@ -1,35 +1,28 @@
-import { FixedProvider } from '../Provider';
+import { simpleGit } from 'simple-git';
 
-const REPOSITORY = 'github:rradczewski/kata-bootstraps';
-const REF = 'main';
+import { CachedProvider } from '../CachedProvider';
+import { Templates } from '../Provider';
 
-const LANGUAGES = [
-  'clojure',
-  'crystal',
-  'csharp',
-  'denojs',
-  'elixir',
-  'elm',
-  'fsharp',
-  'gleam',
-  'golang',
-  'haskell',
-  'java',
-  'kotlin',
-  'nodejs',
-  'php',
-  'purescript',
-  'python',
-  'rescript',
-  'ruby',
-  'rust',
-  'scala2',
-  'scala3',
-  'typescript',
-];
+const REPOSITORY = 'rradczewski/kata-bootstraps';
+const EXCLUDED_BRANCHES = [/^main$/, /^gh-pages$/, /^renovate\//, /^stage\//];
 
-export const rradczewski = new FixedProvider(
-  'rradczewski',
-  'https://github.com/rradczewski/kata-bootstraps, one template per language',
-  Object.fromEntries(LANGUAGES.map((language) => [language, `${REPOSITORY}/${language}#${REF}`]))
-);
+const HEAD_PREFIX = 'refs/heads/';
+
+export const rradczewskiTemplates = (lsRemoteHeads: string): Templates =>
+  Object.fromEntries(
+    lsRemoteHeads
+      .split('\n')
+      .map((line) => line.trim().split(/\s+/)[1])
+      .filter((ref): ref is string => ref !== undefined && ref.startsWith(HEAD_PREFIX))
+      .map((ref) => ref.slice(HEAD_PREFIX.length))
+      .filter((branch) => !EXCLUDED_BRANCHES.some((excluded) => excluded.test(branch)))
+      .sort()
+      .map((branch) => [branch, `github:${REPOSITORY}#${branch}`])
+  );
+
+const fetchTemplates = async (): Promise<Templates> =>
+  rradczewskiTemplates(await simpleGit().listRemote(['--heads', `https://github.com/${REPOSITORY}.git`]));
+
+export const rradczewski = new CachedProvider('rradczewski', `https://github.com/${REPOSITORY}, one template per language`, {
+  fetchTemplates,
+});
