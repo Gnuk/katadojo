@@ -25,6 +25,8 @@ export class Generator {
 
   async generate() {
     fs.ensureDirSync(this.globalpath);
-    await simpleGit().clone(this.kata.repository, this.globalpath);
+    await simpleGit().clone(this.kata.repository, this.globalpath, ['--depth', '1']);
+    fs.removeSync(path.resolve(this.globalpath, '.git'));
+    await simpleGit(this.globalpath).init();
   }
 }

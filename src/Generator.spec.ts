@@ -1,7 +1,8 @@
 import * as path from 'path';
 
 import * as fse from 'fs-extra';
-import { afterAll, beforeEach, describe, it } from 'vitest';
+import { CheckRepoActions, simpleGit } from 'simple-git';
+import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 
 import { Generator } from './Generator';
 import { Kata, Slug } from './Kata';
@@ -33,4 +34,12 @@ describe('Generator', () => {
   it('Should clone python template', async () => await expectGeneration('python', 'Pipfile'));
   it('Should clone ts-vite template', async () => await expectGeneration('ts-vite', 'package.json'));
   it('Should clone php template', async () => await expectGeneration('php', 'composer.json', 'phpunit.xml'));
+
+  it('Should generate a git repository without the template history', async () => {
+    await generation('ts').generate();
+
+    const git = simpleGit(generatedPath('ts')());
+    expect(await git.checkIsRepo(CheckRepoActions.IS_REPO_ROOT)).toBe(true);
+    await expect(git.revparse(['HEAD'])).rejects.toThrow();
+  });
 });
