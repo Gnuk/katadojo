@@ -1,6 +1,6 @@
 import * as path from 'path';
 
-import * as fs from 'fs-extra';
+import { downloadTemplate } from 'giget';
 import { simpleGit } from 'simple-git';
 
 import { Kata } from './Kata';
@@ -24,9 +24,7 @@ export class Generator {
   }
 
   async generate() {
-    fs.ensureDirSync(this.globalpath);
-    await simpleGit().clone(this.kata.repository, this.globalpath, ['--depth', '1']);
-    fs.removeSync(path.resolve(this.globalpath, '.git'));
+    await downloadTemplate(this.kata.template, { dir: this.globalpath });
     await simpleGit(this.globalpath).init();
   }
 }
