@@ -20,6 +20,8 @@ To know how to use, please launch:
 katadojo help
 ```
 
+Templates are downloaded without their git history and cached, so a template already generated once can be generated again offline.
+
 ## Development
 
 Run tests with:

@@ -12,12 +12,12 @@ const CUSTOM_SLUG_TO_KIND: Record<CustomSlug, Kind> = {
   ['python']: 'py',
 };
 
-const KIND_TO_REPOSITORY: Record<Kind, string> = {
-  ['ts-jest']: 'https://github.com/Gnuk/template-ts-kata',
-  ['ts-vitest']: 'https://github.com/Gnuk/template-ts-vite-kata',
-  ['py']: 'https://github.com/Gnuk/template-python-kata',
-  ['php']: 'https://github.com/Gnuk/template-php-kata',
-  ['java']: 'https://github.com/cvirieux/template-java-kata',
+const KIND_TO_TEMPLATE: Record<Kind, string> = {
+  ['ts-jest']: 'github:Gnuk/template-ts-kata#master',
+  ['ts-vitest']: 'github:Gnuk/template-ts-vite-kata#main',
+  ['py']: 'github:Gnuk/template-python-kata#main',
+  ['php']: 'github:Gnuk/template-php-kata#main',
+  ['java']: 'github:cvirieux/template-java-kata#main',
 };
 
 const kindHasNot = (slug: string): boolean => KINDS.findIndex((kind) => kind === slug) === -1;
@@ -38,13 +38,13 @@ const assertSlug = (slug: string): Slug => {
 };
 
 export class Kata {
-  private constructor(readonly kind: Kind, readonly repository: string) {}
+  private constructor(readonly kind: Kind, readonly template: string) {}
 
   static for(slug: Slug): Kata {
     const kind = slugToKind(slug);
-    const repository = KIND_TO_REPOSITORY[kind];
+    const template = KIND_TO_TEMPLATE[kind];
 
-    return new Kata(kind, repository);
+    return new Kata(kind, template);
   }
 
   static slugs() {
