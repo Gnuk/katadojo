@@ -1,4 +1,4 @@
-const KEBAB_CASE = /^[a-z][a-z-]*[a-z]$|^[a-z]$/;
+const KEBAB_CASE = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 const normalize = (name: string): string => name.trim();
 
