@@ -35,17 +35,41 @@ export const swkberlinTemplates = (tree: readonly TreeEntry[]): Templates =>
       .sort(([slug], [other]) => slug.localeCompare(other))
   );
 
-const fetchTemplates = async (): Promise<Templates> => {
-  const response = await fetch(`https://api.github.com/repos/${REPOSITORY}/git/trees/${REF}?recursive=1`, {
-    headers: { Accept: 'application/vnd.github+json' },
-  });
-  if (!response.ok) {
-    throw new Error(`GitHub answered ${response.status} ${response.statusText}`);
-  }
-  const { tree } = (await response.json()) as { tree: TreeEntry[] };
-  return swkberlinTemplates(tree);
+type Fetch = (url: string, init: { headers: Record<string, string> }) => Promise<Response>;
+type Environment = Readonly<Record<string, string | undefined>>;
+
+const TOKEN_VARIABLES = ['GITHUB_TOKEN', 'GIGET_AUTH'];
+
+const githubToken = (env: Environment): string | undefined =>
+  TOKEN_VARIABLES.map((variable) => env[variable]?.trim()).find((token) => token !== undefined && token !== '');
+
+const isRateLimited = (response: Response): boolean =>
+  (response.status === 403 || response.status === 429) &&
+  (response.headers.get('x-ratelimit-remaining') === '0' || /rate limit/i.test(response.statusText));
+
+const failure = (response: Response, authenticated: boolean): Error => {
+  const answer = `GitHub answered ${response.status} ${response.statusText}`.trim();
+  if (!isRateLimited(response)) return new Error(answer);
+  if (authenticated) return new Error(`${answer}, the GitHub token has reached its rate limit, try again later`);
+  return new Error(
+    `${answer}, anonymous requests are limited to 60 per hour per IP address: set GITHUB_TOKEN (or GIGET_AUTH) to a GitHub token to raise this limit`
+  );
 };
 
+export const swkberlinFetcher =
+  (fetcher: Fetch = fetch, env: Environment = process.env) =>
+  async (): Promise<Templates> => {
+    const token = githubToken(env);
+    const headers: Record<string, string> = { Accept: 'application/vnd.github+json' };
+    if (token !== undefined) headers.Authorization = `Bearer ${token}`;
+    const response = await fetcher(`https://api.github.com/repos/${REPOSITORY}/git/trees/${REF}?recursive=1`, { headers });
+    if (!response.ok) {
+      throw failure(response, token !== undefined);
+    }
+    const { tree } = (await response.json()) as { tree: TreeEntry[] };
+    return swkberlinTemplates(tree);
+  };
+
 export const swkberlin = new CachedProvider('swkberlin', `https://github.com/${REPOSITORY}, several test frameworks per language`, {
-  fetchTemplates,
+  fetchTemplates: swkberlinFetcher(),
 });

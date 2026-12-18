@@ -42,6 +42,8 @@ katadojo generate --provider swkberlin java-junit5 my-kata
 
 `rradczewski` and `swkberlin` read their templates from their repositories, so a template added there is available without a new katadojo release. The list is cached for a day in `$XDG_CACHE_HOME/katadojo/providers` (`~/.cache/katadojo/providers` by default) and the cached list is used when the repository cannot be reached.
 
+`swkberlin` lists its templates with the GitHub API, which allows only 60 anonymous requests per hour per IP address: on a shared network (company, conference or dojo Wi-Fi) this limit can be reached quickly. Set `GITHUB_TOKEN` (or `GIGET_AUTH`, also used by giget to download templates) to a GitHub token to raise it; the token needs no scope.
+
 Templates are downloaded without their git history and cached, so a template already generated once can be generated again offline.
 
 ## Shell completion
