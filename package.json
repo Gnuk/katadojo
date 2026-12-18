@@ -1,6 +1,6 @@
 {
   "name": "katadojo",
-  "version": "2.2.0",
+  "version": "3.0.0",
   "description": "Kata generator",
   "main": "index.js",
   "repository": "github:Gnuk/katadojo",
