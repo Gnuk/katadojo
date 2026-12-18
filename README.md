@@ -49,7 +49,7 @@ Templates are downloaded without their git history and cached, so a template alr
 In bash and zsh, <kbd>Tab</kbd> can suggest subcommands, providers and slugs:
 
 ```shell
-katadojo generate -p sw<Tab>                # katadojo generate -p swkberlin
+katadojo generate -p sw<Tab>               # katadojo generate -p swkberlin
 katadojo generate -p swkberlin java-<Tab>  # java-junit5, java-jqwik…
 ```
 
