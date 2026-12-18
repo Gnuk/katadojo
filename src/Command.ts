@@ -12,6 +12,14 @@ interface ProviderOptions {
 const PROVIDER_FLAGS = '-p, --provider <provider>';
 const PROVIDER_DESCRIPTION = 'template provider, see the providers command';
 
+const COMPLETION_INSTALLATION = `
+Enable it by adding the matching line to your shell configuration:
+  # ~/.bashrc
+  eval "$(katadojo completion bash)"
+
+  # ~/.zshrc, after compinit
+  eval "$(katadojo completion zsh)"`;
+
 export const command = (show: (...messages: string[]) => unknown): Command => {
   const program = new Command().enablePositionalOptions();
 
@@ -48,8 +56,9 @@ export const command = (show: (...messages: string[]) => unknown): Command => {
 
   program
     .command('completion')
-    .description('print the shell completion script')
+    .description(`set up Tab completion (${SHELLS.join(', ')})`)
     .argument('<shell>', `shell to complete: ${SHELLS.join(', ')}`)
+    .addHelpText('after', COMPLETION_INSTALLATION)
     .action((shell: string) => {
       show(completionScript(shell).trimEnd());
     });
