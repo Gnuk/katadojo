@@ -44,6 +44,25 @@ katadojo generate --provider swkberlin java-junit5 my-kata
 
 Templates are downloaded without their git history and cached, so a template already generated once can be generated again offline.
 
+## Shell completion
+
+In bash and zsh, <kbd>Tab</kbd> can suggest subcommands, providers and slugs:
+
+```shell
+katadojo generate -p sw<Tab>                # katadojo generate -p swkberlin
+katadojo generate -p swkberlin java-<Tab>  # java-junit5, java-jqwik…
+```
+
+Enable it by adding the matching line to your shell configuration:
+
+```shell
+# ~/.bashrc
+eval "$(katadojo completion bash)"
+
+# ~/.zshrc, after compinit
+eval "$(katadojo completion zsh)"
+```
+
 ## Development
 
 Run tests with:

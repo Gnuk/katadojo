@@ -74,4 +74,36 @@ describe('Command', () => {
     expect(fakeConsole[1]).toMatch(/^rradczewski: /);
     expect(fakeConsole[2]).toMatch(/^swkberlin: /);
   });
+
+  it('Should print a completion script', async () => {
+    const fakeConsole: string[] = [];
+    await command(spyConsole(fakeConsole)).parseAsync(['', '', 'completion', 'bash']);
+
+    expect(fakeConsole[0]).toContain('_katadojo_completion');
+  });
+
+  it('Should complete options as words', async () => {
+    const fakeConsole: string[] = [];
+    await command(spyConsole(fakeConsole)).parseAsync(['', '', '__complete', 'generate', '--provider', 'sw']);
+
+    expect(fakeConsole).toEqual(['swkberlin']);
+  });
+
+  it('Should complete help options as words', async () => {
+    const fakeConsole: string[] = [];
+    await command(spyConsole(fakeConsole)).parseAsync(['', '', '__complete', 'slugs', '--h']);
+
+    expect(fakeConsole).toEqual(['--help']);
+  });
+
+  it('Should complete an empty word', async () => {
+    const fakeConsole: string[] = [];
+    await command(spyConsole(fakeConsole)).parseAsync(['', '', '__complete', 'completion', '']);
+
+    expect(fakeConsole).toEqual(['bash', 'zsh']);
+  });
+
+  it('Should hide the complete command from help', () => {
+    expect(command(spyConsole()).helpInformation()).not.toContain('__complete');
+  });
 });
