@@ -47,22 +47,19 @@ describe('Command', () => {
     );
   });
 
-  it('Should list kata slugs', async () => {
+  it('Should list kata slugs, one template per line with its aliases', async () => {
     const fakeConsole: string[] = [];
     await command(spyConsole(fakeConsole)).parseAsync(['', '', 'slugs']);
 
-    const [slugs] = fakeConsole;
-    expect(slugs).toMatch(/^Available slugs are: [a-z-, ]+$/);
-    expect(slugs).toContain('ts-vitest');
+    expect(fakeConsole).toEqual(['ts-jest    (ts, typescript)', 'ts-vitest  (ts-vite)', 'py         (python)', 'php', 'java']);
   });
 
   it('Should list kata slugs of a provider', async () => {
     const fakeConsole: string[] = [];
     await command(spyConsole(fakeConsole)).parseAsync(['', '', 'slugs', '-p', 'swkberlin']);
 
-    const [slugs] = fakeConsole;
-    expect(slugs).toMatch(/^Available slugs are: [a-z0-9-, ]+$/);
-    expect(slugs).toContain('java-junit5');
+    expect(fakeConsole).toContain('java-junit5');
+    fakeConsole.forEach((line) => expect(line).toMatch(/^[a-z0-9-]+( +\([a-z0-9-, ]+\))?$/));
   });
 
   it('Should list providers', async () => {

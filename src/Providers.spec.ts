@@ -45,6 +45,16 @@ describe('Providers', () => {
     it('Should contains slugs', async () => {
       expect(await builtin.slugs()).toEqual(expect.arrayContaining(['ts', 'typescript', 'py', 'python']));
     });
+
+    it('Should group aliases with the slug of the same template', async () => {
+      expect(await builtin.slugGroups()).toEqual([
+        { slug: 'ts-jest', aliases: ['ts', 'typescript'] },
+        { slug: 'ts-vitest', aliases: ['ts-vite'] },
+        { slug: 'py', aliases: ['python'] },
+        { slug: 'php', aliases: [] },
+        { slug: 'java', aliases: [] },
+      ]);
+    });
   });
 
   describe('rradczewski', () => {

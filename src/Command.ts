@@ -4,6 +4,7 @@ import { COMPLETE_COMMAND, complete, completionScript, SHELLS } from './Completi
 import { Generator } from './Generator';
 import { Name } from './Name';
 import { DEFAULT_PROVIDER, Providers } from './Providers';
+import { slugLines } from './SlugLines';
 
 interface ProviderOptions {
   provider: string;
@@ -41,8 +42,7 @@ export const command = (show: (...messages: string[]) => unknown): Command => {
     .description('list kata slugs of a provider')
     .option(PROVIDER_FLAGS, PROVIDER_DESCRIPTION, DEFAULT_PROVIDER)
     .action(async ({ provider }: ProviderOptions) => {
-      const slugs = await Providers.of(provider).slugs();
-      show(`Available slugs are: ${slugs.join(', ')}`);
+      slugLines(await Providers.of(provider).slugGroups()).forEach((line) => show(line));
     });
 
   program
