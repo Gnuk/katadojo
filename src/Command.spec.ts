@@ -82,6 +82,23 @@ describe('Command', () => {
     expect(fakeConsole[0]).toContain('_katadojo_completion');
   });
 
+  it('Should describe the completion command in help', () => {
+    expect(command(spyConsole()).helpInformation()).toMatch(/completion <shell> +set up Tab completion \(bash, zsh\)/);
+  });
+
+  it('Should explain how to install completion in its help', async () => {
+    const output: string[] = [];
+    const program = command(spyConsole()).exitOverride();
+    program.commands.forEach((subcommand) => subcommand.exitOverride().configureOutput({ writeOut: (text) => output.push(text) }));
+
+    await expect(program.parseAsync(['', '', 'completion', '--help'])).rejects.toThrowError('(outputHelp)');
+
+    const help = output.join('');
+    expect(help).toContain('eval "$(katadojo completion bash)"');
+    expect(help).toContain('# ~/.zshrc, after compinit');
+    expect(help).toContain('eval "$(katadojo completion zsh)"');
+  });
+
   it('Should complete options as words', async () => {
     const fakeConsole: string[] = [];
     await command(spyConsole(fakeConsole)).parseAsync(['', '', '__complete', 'generate', '--provider', 'sw']);
