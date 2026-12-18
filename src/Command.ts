@@ -1,5 +1,6 @@
 import { Command } from 'commander';
 
+import { COMPLETE_COMMAND, complete, completionScript, SHELLS } from './Completion';
 import { Generator } from './Generator';
 import { Name } from './Name';
 import { DEFAULT_PROVIDER, Providers } from './Providers';
@@ -12,7 +13,7 @@ const PROVIDER_FLAGS = '-p, --provider <provider>';
 const PROVIDER_DESCRIPTION = 'template provider, see the providers command';
 
 export const command = (show: (...messages: string[]) => unknown): Command => {
-  const program = new Command();
+  const program = new Command().enablePositionalOptions();
 
   program
     .command('generate')
@@ -43,6 +44,23 @@ export const command = (show: (...messages: string[]) => unknown): Command => {
       Providers.all().forEach(({ name, description }) => {
         show(`${name}${name === DEFAULT_PROVIDER ? ' (default)' : ''}: ${description}`);
       });
+    });
+
+  program
+    .command('completion')
+    .description('print the shell completion script')
+    .argument('<shell>', `shell to complete: ${SHELLS.join(', ')}`)
+    .action((shell: string) => {
+      show(completionScript(shell).trimEnd());
+    });
+
+  program
+    .command(COMPLETE_COMMAND, { hidden: true })
+    .argument('[words...]', 'words typed after katadojo, the last one being completed')
+    .helpOption(false)
+    .passThroughOptions()
+    .action(async (words: string[]) => {
+      (await complete(words)).forEach((candidate) => show(candidate));
     });
 
   return program;
